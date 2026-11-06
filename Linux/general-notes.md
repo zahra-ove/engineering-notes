@@ -115,3 +115,45 @@ exit
 to check the exit code of last executed command: `echo $?`
 
 ---
+
+to check all available versions of a package in all repositories:
+
+`apt-cache madison <package_name>`
+
+e.g.
+
+`apt-cache madison nginx`
+
+---
+
+### `apt-mark hold`
+
+Prevents a package from being automatically upgraded during normal package management operations.
+
+```bash
+sudo apt-mark hold <package-name>
+```
+
+**Related commands:**
+
+```bash
+apt-mark showhold             # List held packages
+sudo apt-mark unhold <package-name>  # Allow upgrades again
+dpkg -l <package-name>        # Check the installed version
+```
+
+**Note:** `apt-mark hold` does not pin a package to a specific version number. It prevents normal package upgrades until the hold is removed.
+
+---
+
+- find id of current user:
+    `echo $(id -u)`
+
+- find idGroup of current user:
+    `echo $(id -g)`
+
+- change owner of specific file to current user:
+    `sudo chown $(id -u):$(id -g) <file_name>`
+
+example:
+![alt text](image.png)
