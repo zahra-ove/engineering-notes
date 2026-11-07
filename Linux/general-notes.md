@@ -157,3 +157,11 @@ dpkg -l <package-name>        # Check the installed version
 
 example:
 ![alt text](image.png)
+
+---
+
+### `sudo swapoff -a`
+ Disables all active swap areas on the system without deleting them
+
+---
+

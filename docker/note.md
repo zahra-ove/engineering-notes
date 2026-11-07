@@ -492,4 +492,24 @@ RUN ["apt-get", "install", "figlet"]    # exec form (JSON array)
 
 ---
 
+`docker system prune`
+Removes unused Docker resources to free up disk space,
+including stopped containers, unused networks,
+dangling images, and unused build cache.
 
+-a: Removes all unused images, not just dangling images.
+--volumes: Also removes unused anonymous volumes.
+
+
+| Command | Description |
+|---|---|
+| `docker container prune` | Removes stopped containers. |
+| `docker image prune` | Removes unused images. |
+| `docker volume prune` | Removes unused volumes. |
+| `docker network prune` | Removes unused networks. |
+| `docker system prune` | Removes multiple types of unused Docker resources. |
+
+---
+
+### Loki
+Log aggregation system designed to be cost-effective and scalable.

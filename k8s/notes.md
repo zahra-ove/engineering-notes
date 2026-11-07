@@ -104,3 +104,18 @@ Here, `|` preserves the newlines between shell commands, allowing the shell to e
 
 ---
 
+### `kubectl get pod -A -o wide`
+shows all pods across all namespaces with with extended output
+
+---
+
+### `kubectl get node -o wide`
+shows all nodes with extended output
+
+---
+### DaemonSet
+A DaemonSet ensures that a copy of a Pod runs on every eligible Node in a Kubernetes cluster. It is commonly used for logging, monitoring, and node-level services.
+
+---
+
+
