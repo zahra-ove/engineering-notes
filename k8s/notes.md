@@ -118,4 +118,40 @@ A DaemonSet ensures that a copy of a Pod runs on every eligible Node in a Kubern
 
 ---
 
+`kubectl get service <service_name>`
+
+
+`kubectl get service <service_name> -o yaml`
+prints full config of given service in default namespace
+
+`kubectl describe <resource_type> <service_name`
+shows the details of the component
+
+e.g.
+
+`kubectl describe service nginx-servic`
+`kubectl describe deployment nginx-deployment`
+
+
+`kubectl get svc -l app=nginx`
+shows all services with label of "app=nginx"
+
+
+`kubectl get pod -l app=nginx`
+shows all pods with label of "app=nginx"
+
+`kubectl logs -l app=nginx`
+shows logs for all pods with given label
+
+
+#### to show labels
+`kubectl get pod --show-label`
+`kubectl get svc --show-label`
+
+
+
+
+
+
+
 
