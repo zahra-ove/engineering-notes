@@ -148,6 +148,35 @@ shows logs for all pods with given label
 `kubectl get pod --show-label`
 `kubectl get svc --show-label`
 
+---
+
+when the service is connected to pods, then another component will be created which is \
+`endpoint` component and we can list all of them by this command:
+
+`kubectl get ep`
+
+this is one way to check your service has right endpoint in the cluster.
+
+---
+
+`service` component is not a process on specific node in the cluster.\
+it is a virtaul IP which is accesible throughout the cluster.
+
+---
+
+`kubectl get all`
+shows all resources in default namespace
+
+---
+
+to check the config file of specific component in the cluster \
+there is two ways:
+
+1. `kubectl get svc nginx-servic -o yaml`
+2. `kubectl edit svc nginx-service`
+
+---
+
 
 
 
