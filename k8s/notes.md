@@ -164,6 +164,20 @@ it is a virtaul IP which is accesible throughout the cluster.
 
 ---
 
+
+to scale up/down in terminal:
+`kubectl scale deployment nginx-deployment.yml --replicas=4`
+
+to save all changes use `--record` flag like so:
+`kubectl scale deployment nginx-deployment.yml --replicas=4 --record`
+
+and to check history of all changes made in terminal without changing the config file of deployment:
+`kubectl rollout history deployment nginx-deployment`
+
+---
+
+
+
 `kubectl get all`
 shows all resources in default namespace
 

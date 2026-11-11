@@ -511,5 +511,49 @@ dangling images, and unused build cache.
 
 ---
 
-### Loki
-Log aggregation system designed to be cost-effective and scalable.
+### CMD: the default command
+what should run inside container when it started
+
+### Entrypoint: the fixed executable
+let us define a base command to execute in container
+
+• Arguments from docker run are appended after it; they do not replace it.
+• To change it you must use docker run --entrypoint <program> ....
+
+
+## CMD vs ENTRYPOINT
+Both set what runs when a container starts. CMD is a default that docker run arguments replace. ENTRYPOINT is the fixed program, and docker run arguments are appended to it.
+
+• If a Dockerfile has several CMD lines, only the last one counts. same thing for entrypoint
+• Anything after the image name in docker run replaces the CMD completely.
+• CMD Sets the default command or arguments for the container.
+
+
+#### Using both together
+ENTRYPOINT is the executable and CMD gives its default arguments. The final command is ENTRYPOINT + CMD, and docker run arguments replace only the CMD part.
+
+```
+FROM golang:1.23 AS build
+# ... build steps ...
+ENTRYPOINT ["/app/server"]
+CMD ["--port=8080"]
+```
+
+docker run myimg                 # runs: /app/server --port=8080
+docker run myimg --port=9000     # runs: /app/server --port=9000
+
+
+### Exec form vs shell form
+Always prefer the exec form.
+
+![alt text](image.png)
+![alt text](image-1.png)
+
+---
+
+important and interesting point \
+in Dockerfile you can not access to files and directories outside of build context
+for example this line does not work in Dockerfile:
+
+COPY /tmp/sample.txt .
+
