@@ -557,3 +557,201 @@ for example this line does not work in Dockerfile:
 
 COPY /tmp/sample.txt .
 
+---
+
+### Docker image layers: deleting files doesn't shrink the image
+
+Each instruction in a Dockerfile (`RUN`, `COPY`, `ADD`) creates a new **read-only layer**. Layers are stacked, and the final image is the sum of all of them.
+
+If you add a file in one layer and delete it in a later layer, **the image size does not go down**. The file still exists in the earlier layer. The later layer only adds a "whiteout" marker that hides it from the container's view.
+
+You can see this with `docker history <image>`: the layer that added the file still shows its full size.
+
+**Bad: the cache stays in the image**
+```dockerfile
+RUN apt-get update
+RUN apt-get install -y curl
+RUN rm -rf /var/lib/apt/lists/*
+```
+The package lists downloaded in the first layer are still stored in that layer, even though the third layer deletes them.
+
+**Good: install and clean up in a single `RUN`**
+```dockerfile
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+```
+The temporary files are created and removed inside the same layer, so they never get saved into the image.
+
+**Rule of thumb:** any temporary files (package caches, downloaded archives, build artifacts) must be removed **in the same `RUN` instruction** that created them. For larger cleanups, use **multi-stage builds**, which copy only the final output into a clean image.
+
+---
+
+```
+docker top <container_id>
+```
+
+list the processes running in a container
+
+shows the processes running inside a container, as seen from the host. Despite the name, it does not run the top command inside the container.
+
+---
+
+
+`docker exec <container_id> ps faux`
+list processes from inside a container
+
+runs the Linux ps faux command inside the container and shows the processes as the container sees them.
+
+![alt text](image-2.png)
+
+---
+
+### `docker stop` vs `docker kill`
+
+| | `docker stop` | `docker kill` |
+|---|---|---|
+| Default signal | `SIGTERM`, then `SIGKILL` after a timeout | `SIGKILL` immediately |
+| Graceful shutdown? | Yes (10 seconds by default) | No |
+| Analogy | Shutting down a computer from the menu | Pulling the power cord |
+
+#### `docker stop`: graceful shutdown
+
+```bash
+docker stop <container_id>
+docker stop -t 30 <container_id>   # wait 30s instead of 10s
+```
+
+1. Sends `SIGTERM` to the container's main process (PID 1), asking it to exit.
+2. The app gets time to clean up: finish in-flight requests, close DB connections, save data.
+3. If it hasn't exited after **10 seconds**, Docker sends `SIGKILL` and forces it to stop.
+
+#### `docker kill`: immediate stop
+
+```bash
+docker kill <container_id>
+docker kill -s SIGHUP <container_id>   # send any signal
+```
+
+- Sends `SIGKILL` by default. It **cannot be caught or ignored**: the kernel ends the process right away, with no cleanup.
+- With `-s` you can send any signal, so it doesn't always kill. For example, `SIGHUP` tells nginx to reload its config.
+
+#### When to use which
+
+- **`docker stop`**: the normal, default choice.
+- **`docker kill`**: when a container is stuck and doesn't respond to `stop`, or when you need to send a specific signal.
+
+#### Gotcha: `docker stop` takes exactly 10 seconds
+
+This means the app never handled `SIGTERM`, so Docker had to wait and then send `SIGKILL`. There are two common causes.
+
+**1. Shell form in the Dockerfile:**
+```dockerfile
+CMD ./app        # Bad: sh becomes PID 1 and doesn't forward signals to app
+CMD ["./app"]    # Good: app itself is PID 1 and receives SIGTERM
+```
+
+**2. The app doesn't handle the signal.** Graceful shutdown in Go:
+```go
+ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+defer stop()
+
+go server.ListenAndServe()
+
+<-ctx.Done() // wait for SIGTERM from docker stop
+shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+defer cancel()
+server.Shutdown(shutdownCtx) // let in-flight requests finish
+```
+
+---
+
+
+### APT cache in Docker images
+
+#### 1. Package lists: `/var/lib/apt/lists/`
+
+- **Created by:** `apt-get update`
+- **What it is:** the index of all packages available in the repositories (names, versions, dependencies, download URLs). Think of it as a store catalog.
+- **Size:** usually tens of MB.
+- **Grows per package?** **No.** It is downloaded once per `update`, no matter how many packages you install afterwards.
+- **Why delete it in Docker?** It's not needed after installation and only adds size. It also goes **stale** quickly, since repositories change all the time. Anyone installing packages later must run `apt-get update` again anyway.
+
+#### 2. Downloaded `.deb` files: `/var/cache/apt/archives/`
+
+- **Created by:** `apt-get install`
+- **What it is:** the actual package files (e.g. `curl_8.x_amd64.deb`). APT downloads them first, then installs from them.
+- **Grows per package?** **Yes.** One `.deb` file for each package and each of its dependencies.
+- **On a normal Linux machine:** these files stay after installation and can grow to several GB over time. Clean them with:
+  ```bash
+  sudo apt-get clean
+  ```
+- **In Docker:** official Debian/Ubuntu images include `/etc/apt/apt.conf.d/docker-clean`, which deletes `.deb` files automatically after each install. Adding `apt-get clean` anyway is a common safety habit.
+
+#### 3. The recommended Dockerfile pattern
+
+```dockerfile
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
+```
+
+| Part | Purpose |
+|---|---|
+| `apt-get update` | Download the package lists |
+| `--no-install-recommends` | Install only required dependencies, not "recommended" extras (can save tens of MB) |
+| `apt-get clean` | Delete downloaded `.deb` files |
+| `rm -rf /var/lib/apt/lists/*` | Delete the package lists |
+
+**Why all in one `RUN`?** Each `RUN` creates a layer. A file added in one layer and deleted in a later layer **still takes up space** in the image, because it remains stored in the earlier layer. Cleanup only saves space if it happens **in the same layer** that created the files.
+
+#### 4. Why `update` and `install` must be in the same `RUN` (layer cache problem)
+
+Besides image size, there is a second reason: **Docker's build cache**.
+
+```dockerfile
+RUN apt-get update               # Bad: this layer gets cached
+RUN apt-get install -y curl git  # changing this line later...
+```
+
+If you later edit the `install` line, Docker reuses the **cached** `update` layer, so `update` does **not** run again. `install` then uses package lists that may be months old and can fail with `404 Not Found`, because those package versions are no longer in the repository.
+
+With `update` and `install` in the same `RUN`, any change to the package list re-runs `update` as well, so the lists are always fresh.
+
+---
+
+### `CMD ["./app"]` vs `CMD exec ./app`
+
+
+**Exec form:**
+```dockerfile
+CMD ["./app"]
+```
+Docker runs `./app` directly, with no shell. `app` becomes **PID 1**.
+
+**Shell form with `exec`:**
+```dockerfile
+CMD exec ./app
+```
+Docker runs `/bin/sh -c "exec ./app"`. `sh` starts as PID 1, then `exec` **replaces** the shell process with `app`. So `app` ends up as PID 1 too.
+
+**Why it matters (signals):**
+```dockerfile
+CMD ./app        # Bad: sh stays PID 1, SIGTERM never reaches app
+CMD exec ./app   # Good: sh is replaced by app
+CMD ["./app"]    # Good: no shell at all
+```
+
+| | `CMD ["./app"]` | `CMD exec ./app` |
+|---|---|---|
+| Final PID 1 | `app` | `app` (after replacing sh) |
+| Receives `SIGTERM`? | Yes | Yes |
+| Needs `/bin/sh` in image? | **No** | **Yes** |
+| Works on `scratch` / `distroless`? | Yes | **No** |
+| Expands env vars like `$PORT`? | **No** | Yes |
+
+**When to use which:**
+- **`CMD ["./app"]`**: the default choice. The only option for minimal Go images (`scratch`, `distroless`).
+- **`CMD exec ./app ...`**: when you need shell features, such as variable expansion:
+  ```dockerfile
+  CMD exec ./app --port=$PORT
+  ```

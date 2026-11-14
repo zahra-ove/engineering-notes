@@ -283,3 +283,29 @@ use `go fmt .` command to format all files in go project
 
 ---
 
+## Summary: Higher-Order Functions in Go
+
+- **Definition:** A function that **takes** another function as input, **returns** a function, or both.
+- **Why Go allows it:** Functions are **first-class values**. You can store them in variables, pass them to other functions, and return them.
+- **Case 1, function as input:**
+  ```go
+  func apply(nums []int, f func(int) int) []int
+  ```
+  The caller decides *what to do*. `apply` handles *how to loop*.
+- **Case 2, function as output:**
+  ```go
+  func multiplier(n int) func(int) int
+  ```
+  Builds a new function and returns it.
+- **Closure:** The returned function **remembers** variables from where it was created, even after the outer function has finished.
+- **Common uses:**
+  - Sorting: `sort.Slice(s, func(i, j int) bool {...})`
+  - HTTP handlers: `http.HandleFunc("/", handler)`
+  - **Middleware:** takes a handler and returns a wrapped version of it, for things like logging or auth.
+  - **Telegram/Bale bots:** registering a handler for each command, e.g. `bot.Handle("/start", func...)`
+  - **Generics:** reusable `Map`, `Filter` and `Reduce` helpers.
+- **Main benefit:** Keeps *behavior* separate from *structure*, so you write less repeated code and can reuse more of it.
+- **One line to remember:** A higher-order function treats a function like data.
+
+---
+

@@ -191,6 +191,17 @@ there is two ways:
 
 ---
 
+enterting to a pod in k8s:
+`kubectl exec -it <pod_name> -- bash`
+
+---
+
+`nameserver` specifies the IP address of the DNS server used for domain name resolution.
+in each pod in this file: `cat /etc/resolv.conf` each line which starts with "nameserver" \
+shows the IP address of dns server.
+
+
+in k8s cluster, the `coreDNS` is a service which acts as dns server.
 
 
 
