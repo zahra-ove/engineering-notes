@@ -203,6 +203,40 @@ shows the IP address of dns server.
 
 in k8s cluster, the `coreDNS` is a service which acts as dns server.
 
+---
+
+there is two types of commands:
+  - imperative
+  - declarative
+
+
+`kubectl create service clusterip test-svc --tcp=80:80` ==> it is an imperative command
+but creating a config file to run to create new service ==> it is declarative command
+
+
+by help of imperative commands, we could have a scafold to use in declarative commands. how? like so:
+
+sample 1:
+`kubectl create service clusterip test-svc --tcp=80:80 --dry-run=client -o yaml > my-svc.yaml` 
+
+ - --dry-run=client  === do not try to create the service, this command is just for peview
+ - -o yaml  ===  output as yaml
+ - > my-svc.yaml === save the output in this file
+
+
+sample 2:
+`kubectl create deployment my-deployment --image=nginx --port=80 --replica=3 --dry-run=client -o yaml > my-deployment.yml`
+
+---
+
+to run a pod by use of `kubectl`, use this command:
+`kubectl run my-pod --image=nginx --labels="app=nginx,env=prod"`
+
+how to create a config file from kubectl command for creating a new pod:
+`kubectl run my-pod --image=nginx --labels="app=nginx,env=prod" --dry-run=client -o yaml > my-pod.yml`
+
+
+
 
 
 
