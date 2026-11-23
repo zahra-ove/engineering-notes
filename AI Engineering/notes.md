@@ -49,6 +49,15 @@ A Single-turn LLM application processes each user request independently and gene
 
 ---
 
+Evaluation: systematic measurement of quality in an AI system
+
+there is three levels of eval
+    - unit tests
+    - human and model evaluation
+    - A/B testing
+
+    
+
 Perform context compaction between turns, never in the middle of a turn. A turn should complete all its reasoning and tool interactions before compaction. Never leave a tool call without its corresponding result.
 
 ---

@@ -235,6 +235,34 @@ to run a pod by use of `kubectl`, use this command:
 how to create a config file from kubectl command for creating a new pod:
 `kubectl run my-pod --image=nginx --labels="app=nginx,env=prod" --dry-run=client -o yaml > my-pod.yml`
 
+---
+
+all types of service in k8s:
+  - clusterIP: internal service
+  - NodePort: external service
+  - LoadBalancer
+
+
+*** `clusterIP` is default type, and if we do not specify the type of service \
+                in configuration file, the type will be clusterIP
+    
+    ![clip](image.png)
+
+
+the `NodePort` opens a port on each worker node on each cluster, to make the service accessible from outside.
+
+note: when a service is of type "NodePort", it needs three ports to configure in configuration file:
+![nodeport](image-1.png)
+
+
+note: when using service of type: loadbalancer
+all other types including: NodePort and ClusterIP actually exists in lower layers:
+![loadbalancer-svc](image-2.png)
+
+loadbalancer is created outside of cluster. 
+loadbalancer is created by cloud providers, which offers kubernetes managed services.
+
+
 
 
 
