@@ -755,3 +755,19 @@ CMD ["./app"]    # Good: no shell at all
   ```dockerfile
   CMD exec ./app --port=$PORT
   ```
+
+  ---
+
+  ### Docker: `--name` vs `--net-alias`
+
+- **`--name`**: Must be unique across the entire Docker Engine. Two containers cannot have the same name, even if they belong to different networks.
+- **`--net-alias`**: Does not need to be unique. It is scoped to a Docker network, so multiple containers can share the same alias, even within the same network.
+`
+**Key takeaway:**
+- `--name` identifies a specific container.
+- `--net-alias` provides a network-level DNS name for service discovery.
+- Multiple containers sharing an alias can have their IP addresses returned by Docker's internal DNS.
+
+**Use case:** Service discovery in microservice architectures, allowing services to communicate using logical names instead of hardcoded IP addresses.
+
+---
