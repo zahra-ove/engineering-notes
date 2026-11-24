@@ -241,6 +241,7 @@ all types of service in k8s:
   - clusterIP: internal service
   - NodePort: external service
   - LoadBalancer
+  - Ingress
 
 
 *** `clusterIP` is default type, and if we do not specify the type of service \
@@ -261,6 +262,15 @@ all other types including: NodePort and ClusterIP actually exists in lower layer
 
 loadbalancer is created outside of cluster. 
 loadbalancer is created by cloud providers, which offers kubernetes managed services.
+
+---
+
+HEML: package manager for kubernetes ===> HELM is the best way to find, share and use  software \
+built for kubernetes
+
+---
+
+
 
 
 
