@@ -270,6 +270,26 @@ built for kubernetes
 
 ---
 
+to have ingress config file ready:
+
+```
+kubectl create ingress my-app-ingress --rule=host/path=service:port --dry-run=client -o yml > my-ingress.yml
+
+```
+
+*** `ingress` is a namespaced resource
+
+*** `ingress` component is in the same namespace as our internal service
+---
+
+to read the config of an ingress component in a human readable way:
+
+```
+kubectl describe ingress my-app-ingress
+```
+
+
+
 
 
 
