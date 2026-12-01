@@ -288,6 +288,20 @@ to read the config of an ingress component in a human readable way:
 kubectl describe ingress my-app-ingress
 ```
 
+### to create serviceAccount:
+
+```
+kubectl create serviceaccount jenkins --dry-run=client -o yaml > jenkins-sa.yaml
+```
+
+
+---
+
+### to decode a base64 code in unix terminal:
+
+`echo <base64 token> | base64 --decode
+
+---
 
 
 
