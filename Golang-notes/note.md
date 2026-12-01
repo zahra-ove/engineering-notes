@@ -309,3 +309,11 @@ use `go fmt .` command to format all files in go project
 
 ---
 
+The -race flag enables Go's Race Detector to detect data races caused by concurrent access to shared memory. It adds runtime overhead.
+
+Example:
+go run -race main.go
+go test -race ./...
+
+---
+
