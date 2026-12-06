@@ -30,3 +30,18 @@
 ---
 ---
 
+### Fault Tolerance vs. Application Correctness
+
+VMware FT provides fault tolerance at the machine level, but it does not guarantee application correctness.
+
+If an application contains a logical bug (e.g., calculating an incorrect order price), VMware FT will replicate the same incorrect execution on the backup VM.
+
+**Key takeaway:**
+- Fault Tolerance protects against machine failures.
+- It does not protect against application-level logical bugs.
+- Replication does not automatically make an application correct; it only keeps replicas synchronized.
+
+---
+---
+
+

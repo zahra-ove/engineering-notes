@@ -46,5 +46,16 @@ run("Build an AI agent", True)
 
 ---
 
+### to create requirements.txt
+`pip freeze > requirements.txt`
+
+---
+
+### installing from requirements:
+`pip install -r requirements.txt`
+
+---
+
+
 
 
