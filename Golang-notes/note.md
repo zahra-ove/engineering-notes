@@ -317,3 +317,170 @@ go test -race ./...
 
 ---
 
+## Closures and Anonymous Functions in Go
+
+### 1. Anonymous Functions
+
+An anonymous function is a function that does not have a name. It can be assigned to a variable or executed immediately.
+
+```go
+func main() {
+    sayHello := func() {
+        fmt.Println("Hello")
+    }
+
+    sayHello()
+}
+```
+
+### 2. Closures
+
+A closure is a function that captures variables from its surrounding lexical scope.
+
+In Go, a closure can access and modify variables defined outside its own body.
+
+```go
+func main() {
+    x := 10
+
+    f := func() {
+        x++
+    }
+
+    f()
+    f()
+    f()
+
+    fmt.Println(x) // 13
+}
+```
+
+**Why is the output 13?**
+
+- The variable `x` is initially 10.
+- The anonymous function captures the outer variable `x`.
+- Each function call increments the same variable.
+- After three calls, `x` becomes 13.
+
+### 3. Important Characteristics
+
+- A closure retains access to captured variables even after the outer function returns, as long as the closure remains reachable.
+- Closures capture variables, not simply copies of their values.
+- Multiple closures can share and modify the same captured variable.
+- Captured variables remain alive as long as they are needed.
+
+### 4. Anonymous Function vs. Closure
+
+- **Anonymous Function:** Describes a function without a name.
+- **Closure:** Describes a function together with its access to variables from its surrounding scope.
+
+**Important:** An anonymous function can be a closure, but it does not necessarily have to be one.
+
+---
+
+
+
+### **Go Language Version vs. Go Toolchain**
+
+The `go.mod` file can specify two different version directives:
+
+```
+module myproject
+
+go 1.21
+toolchain go1.23.4
+```
+
+- `go 1.21`**&#x20;(Language Version):** Specifies the minimum required Go version and determines the language semantics that apply to the module, including language features and version-specific behavior.
+- `toolchain go1.23.4`**&#x20;(Toolchain Version):** Specifies the suggested version of the Go toolchain for working with the module. The toolchain includes the compiler, linker, and other official Go development tools.
+
+**Important points:**
+
+- The language version and the actual toolchain version do not have to be identical.
+- The toolchain can be newer than the language version, but it cannot be older than the minimum required Go version.
+- The `toolchain` directive specifies a preferred version, not a strictly enforced exact version.
+- Go can automatically download and select an appropriate toolchain if automatic toolchain switching is enabled.
+
+**Example — Loop Variable Semantics:**
+
+Even when using the Go 1.23.4 toolchain, a module declaring `go 1.21` retains the old loop variable semantics. Changing the language version to `go 1.22` enables the new per-iteration variable semantics for loop variables declared within the loop.
+
+This mechanism ensures backward compatibility with older Go projects.
+
+---
+
+### Protecting a Critical Section with `defer` in Go
+
+```go
+func increment() {
+    mu.Lock()
+    defer mu.Unlock()
+
+    counter++
+}
+```
+
+`mu.Lock()` acquires the mutex. `defer mu.Unlock()` schedules the unlock for when `increment` returns, including an early return. **The mutex stays locked from the moment `mu.Lock()` succeeds until the deferred `mu.Unlock()` runs.** In this example, `counter++` is the critical section.
+
+While the mutex is held, any other goroutine that calls `Lock()` on **the same mutex** must wait. To protect `counter`, every goroutine that reads or writes it must follow the same locking rule.
+
+
+---
+
+
+### `time.NewTicker()`**&#x20;in Go**
+
+The `time.NewTicker()` function creates a ticker that sends a signal at regular time intervals through its channel (`ticker.C`).
+
+```
+ticker := time.NewTicker(time.Second)
+defer ticker.Stop()
+```
+
+- `time.NewTicker(time.Second)` creates a ticker that generates a tick every second.
+- `ticker.C` is a channel through which the ticker sends time values at regular intervals.
+- `defer ticker.Stop()` ensures that the ticker stops when the enclosing function returns, preventing unnecessary activity.
+
+### **Example**
+
+```
+func worker(stopCh <-chan struct{}) {
+    ticker := time.NewTicker(time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case <-ticker.C:
+            fmt.Println("Checking system...")
+
+        case <-stopCh:
+            return
+        }
+    }
+}
+```
+
+In this example, the worker performs an operation every second until it receives a cancellation signal through `stopCh`.
+
+**Note:** A ticker does not execute a task automatically. It only sends time values through its channel. The receiving goroutine is responsible for executing the task. If the receiver is too slow, the ticker may drop ticks.
+
+### **Comparison**
+
+| Function           | Purpose                                                |
+| ------------------ | ------------------------------------------------------ |
+| `time.Sleep()`     | Pauses the current goroutine for a specified duration. |
+| `time.NewTimer()`  | Sends a time value once after a specified duration.    |
+| `time.NewTicker()` | Sends time values repeatedly at regular intervals.     |
+
+**Common use cases:** Periodic tasks, health checks, background workers, heartbeats, and distributed systems such as Raft.
+
+---
+
+Atomicity means that an operation, even if it consists of multiple instructions, appears as a single, indivisible operation to other goroutines. A mutex can provide atomicity by preventing other goroutines that use the same mutex from accessing the protected shared state while the operation is in progress. Atomicity does not mean that the executing goroutine cannot be paused by the scheduler.
+
+---
+
+A Data Race is a specific type of concurrency bug involving unsynchronized access to shared memory, whereas a Race Condition is a broader problem in which the program's correctness depends on the timing or ordering of concurrent operations.
+
+---
+

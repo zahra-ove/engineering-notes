@@ -71,4 +71,8 @@ Perform context compaction between turns, never in the middle of a turn. A turn 
 
 ---
 
+AI Engineering Principle — Deterministic Goal Verification
 
+Whenever success criteria are clearly defined and measurable, use deterministic code to verify whether the goal has been achieved, and let the LLM decide how to achieve it.
+
+---

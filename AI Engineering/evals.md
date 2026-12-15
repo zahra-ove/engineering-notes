@@ -3,5 +3,10 @@
 
 ---
 
+#### axial coding: 
+defining failure mode categories
+
+---
+
 
 
