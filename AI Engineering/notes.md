@@ -76,3 +76,59 @@ AI Engineering Principle — Deterministic Goal Verification
 Whenever success criteria are clearly defined and measurable, use deterministic code to verify whether the goal has been achieved, and let the LLM decide how to achieve it.
 
 ---
+
+# Multimodal AI Systems vs. Multi-Model AI Systems
+
+In AI Engineering, two important concepts are **Multimodal AI Systems** and **Multi-Model AI Systems**. Although their names are similar, they have different meanings.
+
+### 1. Multimodal AI System
+
+A Multimodal AI System is an AI system that can process and understand multiple types of data (modalities), such as:
+
+- Text
+- Images
+- Audio
+- Video
+
+**Example:**
+
+Imagine an AI system that receives:
+- An image of a blood test report.
+- A text prompt asking it to extract all test results.
+
+The AI processes both the image and the text together to generate an answer.
+
+This is a Multimodal AI System because it works with multiple types of input data.
+
+### 2. Multi-Model AI System
+
+A Multi-Model AI System is an AI system that uses multiple different AI models to perform different tasks within the same application or workflow.
+
+**Example:**
+
+Imagine an AI-powered application with three models:
+
+1. Model A: Classifies the user's request.
+2. Model B: Analyzes uploaded images.
+3. Model C: Generates the final response.
+
+These models work together, and each model has a specific responsibility.
+
+This is a Multi-Model AI System because it uses multiple AI models.
+
+### Key Differences
+
+| Concept | Meaning |
+|---|---|
+| Multimodal AI | Works with multiple types of data. |
+| Multi-Model AI | Uses multiple AI models. |
+
+**Remember:**
+
+- Multimodal = Multiple Data Modalities.
+- Multi-Model = Multiple AI Models.
+
+A system can also be both Multimodal and Multi-Model if it processes different types of data using multiple AI models.
+
+---
+
