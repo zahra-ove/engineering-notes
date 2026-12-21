@@ -76,3 +76,107 @@ AI Engineering Principle — Deterministic Goal Verification
 Whenever success criteria are clearly defined and measurable, use deterministic code to verify whether the goal has been achieved, and let the LLM decide how to achieve it.
 
 ---
+
+# Multimodal AI Systems vs. Multi-Model AI Systems
+
+In AI Engineering, two important concepts are **Multimodal AI Systems** and **Multi-Model AI Systems**. Although their names are similar, they have different meanings.
+
+### 1. Multimodal AI System
+
+A Multimodal AI System is an AI system that can process and understand multiple types of data (modalities), such as:
+
+- Text
+- Images
+- Audio
+- Video
+
+**Example:**
+
+Imagine an AI system that receives:
+- An image of a blood test report.
+- A text prompt asking it to extract all test results.
+
+The AI processes both the image and the text together to generate an answer.
+
+This is a Multimodal AI System because it works with multiple types of input data.
+
+### 2. Multi-Model AI System
+
+A Multi-Model AI System is an AI system that uses multiple different AI models to perform different tasks within the same application or workflow.
+
+**Example:**
+
+Imagine an AI-powered application with three models:
+
+1. Model A: Classifies the user's request.
+2. Model B: Analyzes uploaded images.
+3. Model C: Generates the final response.
+
+These models work together, and each model has a specific responsibility.
+
+This is a Multi-Model AI System because it uses multiple AI models.
+
+### Key Differences
+
+| Concept | Meaning |
+|---|---|
+| Multimodal AI | Works with multiple types of data. |
+| Multi-Model AI | Uses multiple AI models. |
+
+**Remember:**
+
+- Multimodal = Multiple Data Modalities.
+- Multi-Model = Multiple AI Models.
+
+A system can also be both Multimodal and Multi-Model if it processes different types of data using multiple AI models.
+
+---
+
+### Deterministic vs. Probabilistic Systems
+
+**1. Deterministic Systems**
+
+A deterministic system produces the same output for the same input under the same conditions.
+
+Example:
+- Input: 2 + 3
+- Output: 5
+
+The output is predictable and consistent.
+
+Traditional software systems are often deterministic, making them relatively straightforward to evaluate using predefined expected outputs.
+
+**2. Probabilistic Systems**
+
+A probabilistic system produces outputs based on probabilities rather than always following a single fixed outcome.
+
+For example, an LLM may generate different answers for the same prompt, even if all generated answers are correct.
+
+This happens because language models predict the next token based on probability distributions.
+
+**3. Why Is Evaluation More Challenging for AI Systems?**
+
+In traditional software, we can often compare the actual output with a predefined expected output.
+
+However, in AI systems, multiple different outputs may be valid for the same input.
+
+Therefore, AI evaluation requires more flexible evaluation methods, such as:
+- Correctness
+- Relevance
+- Completeness
+- Faithfulness
+- Quality of the generated response
+
+**4. Important Considerations**
+
+- Not all traditional software systems are completely deterministic. Some may involve randomness, concurrency, or external factors.
+- Not all AI systems are necessarily probabilistic. Some AI systems can behave deterministically under specific conditions.
+- LLMs can produce more consistent outputs by setting the temperature to 0. However, this does not guarantee identical outputs in every situation, as other factors, such as model implementations and infrastructure, may introduce variations.
+
+**Key Takeaway:**
+
+Traditional software is often evaluated by checking whether the output matches the expected result.
+
+AI systems are often evaluated by measuring the quality and correctness of their outputs, rather than requiring an exact match.
+
+---
