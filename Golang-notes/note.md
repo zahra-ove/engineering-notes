@@ -483,4 +483,233 @@ Atomicity means that an operation, even if it consists of multiple instructions,
 A Data Race is a specific type of concurrency bug involving unsynchronized access to shared memory, whereas a Race Condition is a broader problem in which the program's correctness depends on the timing or ordering of concurrent operations.
 
 ---
+---
+
+# Go Pointers — Representing Optional Values
+
+## 1. Zero Values in Go
+
+In Go, every type has a default value called its **Zero Value**. When you declare a variable without initializing it, Go automatically assigns its zero value.
+
+| Type | Zero Value | Can be `nil`? |
+|---|---|---|
+| `int` | `0` | No |
+| `uint64` | `0` | No |
+| `float64` | `0.0` | No |
+| `string` | `""` | No |
+| `bool` | `false` | No |
+| Pointer | `nil` | Yes |
+| Slice | `nil` | Yes |
+| Map | `nil` | Yes |
+| Channel | `nil` | Yes |
+| Function | `nil` | Yes |
+| Interface | `nil` | Yes |
+
+For example,
+
+```go
+var age int
+var name string
+var active bool
+
+fmt.Println(age)    // 0
+fmt.Println(name)   // ""
+fmt.Println(active) // false
+```
+
+## 2. Why Can't We Assign `nil` to an Integer?
+
+An integer variable can only hold integer values. Since `nil` is not an integer, the Go compiler prevents us from assigning it to an integer variable.
+
+```go
+var userID uint64
+
+userID = 123 // Valid
+userID = 0   // Valid
+userID = nil // Compilation error
+```
+
+The compiler returns the following error.
+
+```text
+cannot use nil as uint64 value in assignment
+```
+
+## 3. Why Can Pointers Be `nil`?
+
+A pointer holds the memory address of a value. A pointer can also represent the absence of a value by holding `nil`.
+
+```go
+var userID *uint64
+
+fmt.Println(userID) // <nil>
+
+id := uint64(123)
+
+userID = &id
+
+fmt.Println(*userID) // 123
+
+userID = nil
+
+fmt.Println(userID) // <nil>
+```
+
+Remember these three important concepts.
+
+- `*uint64` declares a pointer to a `uint64` value.
+- `&id` returns the memory address of `id`.
+- `*userID` retrieves the value stored at the address held by `userID`.
+
+**Important:** Always make sure a pointer is non-nil before dereferencing it. Dereferencing a nil pointer causes a runtime panic.
+
+```go
+if userID != nil {
+    fmt.Println(*userID)
+}
+```
+
+## 4. Using Pointers to Represent Optional Values
+
+One of the most important use cases of pointers in Go is representing **optional values**.
+
+Sometimes, we need to distinguish between two different situations.
+
+- A value is explicitly set to zero.
+- A value is missing or has not been provided.
+
+Consider the following struct.
+
+```go
+type User struct {
+    Age int
+}
+```
+
+```go
+user1 := User{Age: 0}
+user2 := User{}
+
+fmt.Println(user1.Age) // 0
+fmt.Println(user2.Age) // 0
+```
+
+Both users have the same age value. We cannot determine whether the age was explicitly set to zero or was never provided.
+
+We can solve this problem by using a pointer.
+
+```go
+type User struct {
+    Age *int
+}
+```
+
+```go
+age := 0
+
+user1 := User{Age: &age}
+user2 := User{Age: nil}
+
+fmt.Println(*user1.Age) // 0
+fmt.Println(user2.Age)  // <nil>
+```
+
+Now we can distinguish between three different states.
+
+| Value | Meaning |
+|---|---|
+| Pointer to `25` | The age is 25. |
+| Pointer to `0` | The age is explicitly set to zero. |
+| `nil` | The age has not been provided. |
+
+## 5. Real-World Example — API Response
+
+Suppose we are implementing a public leaderboard where anonymous users should have their IDs hidden.
+
+```go
+type LeaderboardResponse struct {
+    Rank   uint64  `json:"rank"`
+    UserID *uint64 `json:"user_id,omitempty"`
+    Score  float64 `json:"score"`
+}
+```
+
+### Real User
+
+```go
+id := uint64(123)
+
+user := LeaderboardResponse{
+    Rank:   1,
+    UserID: &id,
+    Score:  150,
+}
+```
+
+JSON output
+
+```json
+{
+    "rank": 1,
+    "user_id": 123,
+    "score": 150
+}
+```
+
+### Anonymous User
+
+```go
+user := LeaderboardResponse{
+    Rank:   1,
+    UserID: nil,
+    Score:  150,
+}
+```
+
+JSON output
+
+```json
+{
+    "rank": 1,
+    "score": 150
+}
+```
+
+The `omitempty` option tells Go's `encoding/json` package to omit the field when its pointer is `nil`.
+
+Without `omitempty`, the JSON output would be:
+
+```json
+{
+    "rank": 1,
+    "user_id": null,
+    "score": 150
+}
+```
+
+## 6. Difference Between Value Types and Pointers with `omitempty`
+
+| Field Type | Assigned Value | JSON Output |
+|---|---|---|
+| `uint64` | `0` | `"user_id": 0` |
+| `uint64` with `omitempty` | `0` | Field omitted |
+| `*uint64` | `nil` | `"user_id": null` |
+| `*uint64` with `omitempty` | `nil` | Field omitted |
+| `*uint64` with `omitempty` | Pointer to `0` | `"user_id": 0` |
+| `*uint64` with `omitempty` | Pointer to `123` | `"user_id": 123` |
+
+## Key Takeaway
+
+**Pointers in Go are useful for representing optional values because they allow us to distinguish between a type's zero value and the absence of a value.**
+
+Use pointers when you need to distinguish between:
+
+- `0` and `nil`
+- `false` and `nil`
+- `""` and `nil`
+
+This is particularly useful when working with REST APIs, JSON serialization, nullable database fields, and partial updates (PATCH requests).
+
+---
+
 
