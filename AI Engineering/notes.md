@@ -180,3 +180,29 @@ Traditional software is often evaluated by checking whether the output matches t
 AI systems are often evaluated by measuring the quality and correctness of their outputs, rather than requiring an exact match.
 
 ---
+
+# AI Agent Evaluation – Key Concepts
+
+### 1. pass@k vs. pass^k
+
+- **pass@k:** At least one of k attempts is successful. Measures whether the model can solve a task.
+- **pass^k:** All k attempts are successful. Measures reliability and consistency.
+
+**Key idea:** Capability vs. Reliability.
+
+### 2. Capability vs. Regression
+
+- **Capability Evaluation:** Tests whether the agent can handle harder or new tasks. *Did we get better?*
+- **Regression Evaluation:** Tests whether existing features still work after changes. *Did we break anything?*
+
+### 3. Key Takeaway
+
+A good evaluation suite needs both:
+
+- Capability tests to measure progress.
+- Regression tests to prevent breaking existing functionality.
+
+**Remember:** A model should not only become more capable; it should also remain reliable.
+
+---
+
