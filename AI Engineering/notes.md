@@ -205,3 +205,48 @@ A good evaluation suite needs both:
 **Remember:** A model should not only become more capable; it should also remain reliable.
 
 ---
+
+# Heuristics in AI Engineering
+
+**Definition:**
+A heuristic is a practical rule of thumb used to make decisions,
+solve problems, or approximate results without guaranteeing
+correctness or optimality.
+
+## Key Characteristics
+
+- Often based on experience, observations, or experiments.
+- Usually simple and computationally inexpensive.
+- Does not guarantee correct or optimal results.
+- Useful when exact evaluation is difficult or expensive.
+
+## Heuristic-Based Code Quality Rules
+
+Rules that use measurable indicators to estimate code quality.
+
+Examples:
+- Maximum function length of 50 lines.
+- Maximum nesting depth of 3.
+- Maximum cyclomatic complexity of 10.
+- Maximum number of parameters per function.
+
+These rules estimate code quality but do not guarantee it.
+
+## Heuristic vs. Deterministic
+
+- Deterministic refers to the repeatability of a result.
+- Heuristic refers to the use of an approximate rule of thumb.
+
+A heuristic can be implemented using deterministic code.
+
+## Applications in AI Engineering
+
+- Agent evaluation
+- Retrieval filtering in RAG
+- Agent routing
+- Retry and stopping strategies
+- Context management
+- Code quality assessment
+
+---
+

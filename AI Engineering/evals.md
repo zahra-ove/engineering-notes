@@ -370,5 +370,15 @@ Both benchmarks use automated tests to evaluate task completion objectively, pro
 
 ---
 
+### pass@k and pass^k
+
+Both metrics are useful, and which to use depends on product requirements: pass@k for tools where one success matters, pass^k for agents where consistency is essential.
+
+---
+
+An evaluation (“eval”) is a test for an AI system.
+
+---
+
 
 
