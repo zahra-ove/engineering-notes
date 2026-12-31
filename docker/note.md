@@ -771,3 +771,39 @@ CMD ["./app"]    # Good: no shell at all
 **Use case:** Service discovery in microservice architectures, allowing services to communicate using logical names instead of hardcoded IP addresses.
 
 ---
+
+# Docker Compose: Build vs. Recreate
+
+## Image vs. Container
+- An image is a template containing application code, dependencies, and runtime.
+- A container is an instance of an image with its own environment variables, network settings, and mounted volumes.
+
+## Environment Variables
+- `.env` stores configuration values.
+- `environment` or `env_file` in Docker Compose passes variables into the container.
+- Changing `.env` does not update an existing container's environment. The container must be recreated.
+
+## Docker Compose Flags
+- `-d`: Runs containers in the background.
+- `--build`: Builds images before starting containers.
+- `--force-recreate`: Recreates containers even if their configuration or image has not changed.
+
+## When to Use Each Command
+
+- Source code or Dockerfile changes:
+  `docker compose up -d --build`
+
+- Environment variables or Compose configuration changes:
+  `docker compose up -d`
+
+- Force container recreation:
+  `docker compose up -d --force-recreate`
+
+## Important Notes
+- Docker Compose automatically recreates containers when it detects configuration or image changes.
+- `--force-recreate` is usually unnecessary.
+- `docker compose restart` does not apply new environment variables.
+- Recreating a container preserves mounted volumes and bind mounts, but not its in-memory state.
+
+---
+
